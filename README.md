@@ -198,9 +198,3 @@ accidentally ends up as the phone.
 **HTTP client retries** 429/5xx/network errors with backoff, doesn't retry
 other 4xx. A single failed reference lookup gets logged and skipped rather
 than failing the whole ingest run.
-
-## If I had more time
-
-- join table for appointment participants instead of one provider/one location per row
-- integration tests against a real (dockerized) Postgres
-- incremental ingest via `_lastUpdated` instead of refetching everything
