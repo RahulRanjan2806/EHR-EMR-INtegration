@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Environment & secrets — NEVER commit these
+.env
+.env.local
+*.pem
+*.key
+privatekey.pem
+publickey.pem
+
+# NOTE: jwks.json contains only the PUBLIC key and is safe to commit / host.
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+.claude/
+*.swp
+
+# Build output
+dist/
+coverage/

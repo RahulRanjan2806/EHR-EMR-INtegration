@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: epic_ehr
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d epic_ehr"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      # Inside the compose network the DB host is the service name `db`.
+      DATABASE_URL: postgres://postgres:postgres@db:5432/epic_ehr
+      EPIC_CLIENT_ID: ${EPIC_CLIENT_ID}
+      EPIC_KEY_ID: ${EPIC_KEY_ID}
+      EPIC_PRIVATE_KEY_PATH: /run/secrets/epic_private_key
+      EPIC_TOKEN_URL: ${EPIC_TOKEN_URL:-https://fhir.epic.com/interconnect-fhir-oauth/oauth2/token}
+      EPIC_FHIR_BASE_URL: ${EPIC_FHIR_BASE_URL:-https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4}
+      API_KEY: ${API_KEY}
+    ports:
+      - "3000:3000"
+    secrets:
+      - epic_private_key
+
+# The private key is mounted as a Docker secret rather than baked into the
+# image or passed as a plain env var.
+secrets:
+  epic_private_key:
+    file: ./privatekey.pem
+
+volumes:
+  pgdata:
